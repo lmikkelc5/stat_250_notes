@@ -1,0 +1,312 @@
+---
+title: "Assignment: Functions, Loops, and Ifs"
+author: "YOUR_NAME_HERE"
+output: visual
+format: pdf
+---
+
+## Problem 1
+
+Create a genetic sequence of size `n`. These are comprised of pairs of values. In each pair the first is called th base and can be "A","T", "C", or "G". The second is called the complement and is paired up such that each pair contains either "A" and "T" or "C" and "G". Meaning if the base is "T", the complement must be "A". If the base is "C", the complement must be "G". Print the first 20 elements of the sequence.
+
+Use `loop`s and `if` statements to create the sequence. (Done together in class)
+
+```{r}
+#| echo: true
+
+#length of sequence
+n <- 20
+
+#Nucleotide vec
+nuc <- c("A", "T", "C", "G")
+
+#initialize vector
+sequence <- character(n)
+
+for (i in 1:20) {
+  if (i%%2==1){
+    sequence[i] <- sample(nuc, 1, replace = TRUE)
+  } else {
+      if (sequence[i-1] == "A")sequence[i] <- "T"
+      if (sequence[i-1] == "T")sequence[i] <- "A"
+      if (sequence[i-1] == "C")sequence[i] <- "G"
+      if (sequence[i-1] == "G")sequence[i] <- "C"
+    }
+}
+
+  
+sequence
+```
+
+## Problem 2
+
+Write a function that takes an even integer `n` and creates a genetic sequence of length `n`, following all the proper rules. Perform input value checking and throw an error if the input is not correct. (Done together in class)
+
+```{r}
+#| echo: true
+DNA_maker <- function(n){
+  if( !is.numeric(n) | n != as.integer(n) | n<= 0 | n %% 2 != 0){
+    stop("Error: you number doesnt fit the criteria")
+  }
+  
+  #Nucleotide vec
+  nuc <- c("A", "T", "C", "G")
+  
+  #initialize vector
+  sequence <- character(n)
+  
+  for (i in 1:20) {
+    if (i%%2==1){
+      sequence[i] <- sample(nuc, 1, replace = TRUE)
+    } else {
+        if (sequence[i-1] == "A")sequence[i] <- "T"
+        if (sequence[i-1] == "T")sequence[i] <- "A"
+        if (sequence[i-1] == "C")sequence[i] <- "G"
+        if (sequence[i-1] == "G")sequence[i] <- "C"
+      }
+  }
+  return(sequence)
+}
+DNA_maker(20)
+```
+
+## Problem 3
+
+Create a way to vectorize the above operations so it can be done without loops. (Done together in class)
+
+```{r}
+#| echo: true
+reference_list <- c(
+  "T" = "A",
+  "A" = "T",
+  "C" = "G",
+  "G" = "C"
+)
+  
+n <- 20
+sequence <- character(n)
+nuc <- c("A", "T", "C", "G")
+
+sequence_odds <- (1:n) %% 2 == 1
+sequence[sequence_odds] <- sample(nuc, n/2, replace = TRUE)
+sequence[!sequence_odds] <- reference_list[sequence[sequence_odds]]
+sequence
+
+```
+
+## Problem 4
+
+A **random walk** is a sequence of numbers where each step is determined randomly. At each step, the sequence either increases or decreases by a fixed amount called the **step size**.
+
+-   The **starting value** is the first number in the sequence.
+-   At each subsequent step, the value either increases or decreases by the step size.
+-   The direction of the step (up or down) is determined randomly with equal probability.
+
+**Example:**
+
+-   Suppose you start at **0** (the starting value) with a step size of **1**
+-   At time 1, you could be at either **-1** or **1**.
+-   At time 2:
+    -   You could move up twice to reach **2**.
+    -   Move down twice to reach **-2**.
+    -   Or move up and down once (in any order) to stay at **0**.
+
+Create a function that simulates a random walk based on the following inputs:
+
+1.  **Number of steps**: How many steps the random walk will take.
+2.  **Step size**: The fixed amount by which the sequence increases or decreases at each step.
+3.  **Starting value**: The initial value of the sequence.
+
+The function will return the entire random walk sequence. Test this out using 20 steps, a step size of 1, and a starting value of 10. Print the full sequence.
+
+```{r}
+#| echo: true
+
+rand_walk <- function(n, ss, start) {
+  vec <- numeric(n)
+  option <- c("-", "+")
+  
+  for (i in 1:n) {
+    samp <- sample(option, 1, replace = TRUE)
+    
+    if (samp == "+") {
+      start <- start + ss
+      vec[i] <- start
+    } else if (samp == "-") {
+      start <- start - ss
+      vec[i] <- start
+    }
+  }
+  return(vec)
+}
+
+vec_out <- rand_walk(20, 1, 0)
+vec_out
+
+#vectorize
+#rand_walk_vec <- function(n,ss,start) {
+ # random_walk <- numeric(n)
+  #random_walk[1] <- start
+  #deltas <- sample(c(1,-1), n-1, replace = TRUE)
+  #random_walk[2:n] <- random_walk[1] + cumsum(deltas)*ss
+#}
+#print(rand_walk_vec(20, .1, 20))
+```
+
+## Problem 5
+
+You are part of a team measuring dosage leakage. Each observation of leakage has an equal chance of being any number between 1 and 20. However, the machine you are using is only accurate when the leakage value is **at least 10**. If an observation is below 10, it must be resampled randomly between 1 and 20 until a value of 10 or more is obtained.
+
+We have a dataset of initial leakage samples. Write a script that uses a `for` loop to process the dataset:
+
+1.  For each observation, check whether the leakage is at least 10.
+
+2.  If the leakage is below 10, replace it with a randomly sampled value between 1 and 20.
+
+3.  Continue resampling until the value is 10 or higher.
+
+4.  Print the first 20 observations of the dataset where all observations are at least 10.
+
+```{r}
+#| echo: true
+set.seed(1234)
+samples <- data.frame(
+  number = 1:100,
+  leakage = sample(1:20,100,replace = TRUE)
+)
+
+## Write code to resample values here
+options <- 1:20
+
+for (i in 1:nrow(samples)) {
+  while (samples$leakage[i] < 10) {
+    samples$leakage[i] <- sample(options, 1, replace = TRUE)
+  }
+}
+
+head(samples, 20)
+```
+
+## Problem 6
+
+Write a `for` loop that calculates the sum of all even numbers between 1 and 20. Print the result.
+
+```{r}
+#| echo: true
+
+# Write your for loop here
+
+lst <- 1:20
+sum <- 0
+
+for (item in lst) {
+  if (item %% 2 == 0) {
+    sum <- sum + item
+  }
+}
+
+print(sum)
+
+```
+
+## Problem 7
+
+Write a `while` loop that starts with the value `x = 1` and repeatedly doubles `x` until it exceeds 100. Print the final value of `x`.
+
+```{r}
+#| echo: true
+
+# Write your while loop here
+x <- 1
+while (x <= 100) {
+  x <- x*2
+}
+
+#check
+x
+```
+
+## Problem 8
+
+Write an R script that checks if a given number `num` is positive, negative, or zero, and prints a message for each case.
+
+```{r}
+#| echo: true
+
+# Example number
+num <- 0
+
+# Write your if statement here
+if (num < 0) {
+  print("Num is negative")
+} else if (num > 0) {
+  print("Num is positive")
+} else {
+  print("Num is zero")
+}
+
+```
+
+## Problem 9
+
+Write an R script that checks if a given number `num` is: - Between 10 and 20 (inclusive), or - Greater than 50.
+
+If either condition is true, print `"Condition met"`, otherwise print `"Condition not met"`.
+
+```{r}
+#| echo: true
+
+# Example number
+num <- 45
+
+# Write your code here
+if ((10 <= num && num <= 20) | num > 50) {
+  print("condition is met")
+} else {
+  print("condition is not met")
+}
+
+```
+
+## Problem 10
+
+Write a function `multiply_by_two()` that takes a single argument, doubles its value, and returns the result. Test the function with the input `5`.
+
+```{r}
+#| echo: true
+
+# Write your function here
+mult_2 <- function(n) {
+  doub <- n * 2
+  return(doub)
+}
+
+#check
+n<-10
+print(mult_2(n))
+
+```
+
+## Problem 11
+
+Consider the following incomplete R script. Fill in the missing code and explain the difference between the global variable `a` and the local variable `a` inside the function.
+
+```{r}
+#| echo: true
+
+# Global variable
+a <- 10
+
+# Function
+modify_a <- function() {
+  a <- 20  # Local variable
+  return(a)
+}
+
+# Call the function and print both values of `a`
+print(a)
+print(modify_a())
+
+```
+
+The global variable is saved "globally" on your computer. For this reason when I print(a) it prints 10. The a within the function isn't saved anywhere outside of the function unless you return it and then assign it to a new variable or overwrite a with the function

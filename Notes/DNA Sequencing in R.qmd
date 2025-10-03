@@ -1,0 +1,55 @@
+---
+title: "DNA Sequencing in R"
+author: "Mikkel Christensen"
+format: html
+editor: visual
+---
+
+## DNA sequencing in R
+
+For loop
+
+```{r}
+for (i in 1:10) {
+  print(i)
+}
+```
+
+Fibonacci Squence
+
+```{r}
+fibonacci <- numeric(10)
+fibonacci[1]
+fibonacci[2]
+for (i in 3:57) {
+  fibonacci[i] <- fibonacci[i-1] + fibonacci[i-2]
+}
+```
+
+If statements
+
+```{r}
+x <- 7
+if (4==5) {
+  x<-4
+}
+x
+```
+
+if else statements
+
+```{r}
+x <- 5
+if (x>0) {
+  print("x is positive")
+} else {
+  print("x is negative")
+}
+```
+
+is.na
+
+```{r}
+na_var <- NA
+is.na(na_var)
+```

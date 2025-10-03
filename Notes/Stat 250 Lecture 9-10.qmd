@@ -1,0 +1,32 @@
+---
+title: "Stat 250 9/10"
+author: "Mikkel Christensen"
+format: html
+editor: visual
+---
+
+Creating Logicals
+
+any()
+
+```{r}
+vec1 <- seq(1,20,1)
+
+print(any(vec1 == 4))
+
+```
+
+all()
+
+```{r}
+print(all(vec1 < 25))
+print(all(vec1 == 1))
+
+```
+
+%in%
+
+```{r}
+4 %in% vec1
+
+```
